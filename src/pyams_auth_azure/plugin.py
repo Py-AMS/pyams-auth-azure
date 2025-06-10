@@ -131,7 +131,8 @@ class AzureAuthenticationPlugin(metaclass=ClassPropertyType):
             else:
                 return Credentials(self.prefix,
                                    principal.get('principal_id'),
-                                   login=principal.get('login'))
+                                   login=principal.get('login'),
+                                   pre_authenticated=True)
 
         # Use custom test mode header?
         login = None
@@ -169,7 +170,8 @@ class AzureAuthenticationPlugin(metaclass=ClassPropertyType):
                     })
                 return Credentials(self.prefix,
                                    principal.id,
-                                   login=login)
+                                   login=login,
+                                   pre_authenticated=True)
 
         # empty fallback...
         return None
