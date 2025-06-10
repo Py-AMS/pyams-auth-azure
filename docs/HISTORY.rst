@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.2
+-----
+ - added "pre_authenticated" attribute to validated Azure credentials
+ - added support for Python 3.11 and 3.12
+
 2.0.1
 -----
  - updated modal forms title
