@@ -21,12 +21,12 @@ from pyams_auth_azure.interfaces import IAzureSecurityConfiguration
 from pyams_form.ajax import ajax_form_config
 from pyams_form.browser.checkbox import SingleCheckBoxFieldWidget
 from pyams_form.field import Fields
-from pyams_form.interfaces.form import IGroup
+from pyams_form.interfaces.form import IFormContent, IGroup
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_security.interfaces import ISecurityManager
 from pyams_security.interfaces.base import MANAGE_SECURITY_PERMISSION
 from pyams_security_views.zmi import ISecurityMenu
-from pyams_skin.interfaces.viewlet import IHeaderViewletManager
+from pyams_skin.interfaces.viewlet import IFormHeaderViewletManager, IHeaderViewletManager
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_utils.adapter import adapter_config
 from pyams_viewlet.viewlet import viewlet_config
@@ -61,23 +61,16 @@ class AzureSecurityConfigurationEditForm(AdminEditForm):
 
     fields = Fields(Interface)
 
-    def get_content(self):
-        return IAzureSecurityConfiguration(self.context)
 
-
-@adapter_config(name='azure-configuration',
-                required=(ISecurityManager, IAdminLayer, AzureSecurityConfigurationEditForm),
-                provides=IGroup)
-class AzureConfigurationGroup(FormGroupChecker):
-    """Azure configuration edit group"""
-
-    fields = Fields(IAzureSecurityConfiguration).omit('use_cache', 'selected_cache')
-    fields['verify_ssl'].widget_factory = SingleCheckBoxFieldWidget
+@adapter_config(required=(ISecurityManager, IAdminLayer, AzureSecurityConfigurationEditForm),
+                provides=IFormContent)
+def azure_security_configuration_edit_form_content(context, request, view):
+    return IAzureSecurityConfiguration(context)
 
 
 @viewlet_config(name='jwt-configuration.header',
-                context=ISecurityManager, layer=IAdminLayer, view=AzureConfigurationGroup,
-                manager=IHeaderViewletManager, weight=1)
+                context=ISecurityManager, layer=IAdminLayer, view=AzureSecurityConfigurationEditForm,
+                manager=IFormHeaderViewletManager, weight=1)
 class AzureConfigurationHeader(AlertMessage):
     """Azure configuration header"""
 
@@ -91,6 +84,16 @@ class AzureConfigurationHeader(AlertMessage):
                  "application can then use the Azure API to check token validity and extract "
                  "some of it's credentials (like a user ID) for which a lookup will be made "
                  "into another internal users directory...")
+
+
+@adapter_config(name='azure-configuration',
+                required=(ISecurityManager, IAdminLayer, AzureSecurityConfigurationEditForm),
+                provides=IGroup)
+class AzureConfigurationGroup(FormGroupChecker):
+    """Azure configuration edit group"""
+
+    fields = Fields(IAzureSecurityConfiguration).omit('use_cache', 'selected_cache')
+    fields['verify_ssl'].widget_factory = SingleCheckBoxFieldWidget
 
 
 @adapter_config(name='azure-cache-configuration',

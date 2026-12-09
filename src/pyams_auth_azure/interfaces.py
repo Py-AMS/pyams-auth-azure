@@ -16,7 +16,7 @@ This module defines plug-in public interfaces.
 """
 
 from zope.interface import Attribute, Interface, Invalid, invariant
-from zope.schema import Bool, Choice, TextLine
+from zope.schema import Bool, Choice, Password, TextLine
 
 from pyams_security.interfaces.plugin import ICredentialsPlugin
 from pyams_utils.cache import BEAKER_CACHES_VOCABULARY
@@ -40,7 +40,7 @@ class IAzureSecurityConfiguration(Interface):
                          description=_("Application client ID"),
                          required=False)
 
-    secret_key = TextLine(title=_("Secret key"),
+    secret_key = Password(title=_("Secret key"),
                           description=_("Application secret key"),
                           required=False)
 
@@ -82,13 +82,13 @@ class IAzureSecurityConfiguration(Interface):
                      description=_("If selected, this option allows to store credentials in a "
                                    "local cache from which they can be reused"),
                      required=False,
-                     default=True)
+                     default=False)
 
     selected_cache = Choice(title=_("Selected tokens cache"),
                             description=_("Beaker cache selected to store validated tokens"),
                             required=False,
                             vocabulary=BEAKER_CACHES_VOCABULARY,
-                            default='default')
+                            default=None)
 
 
 class IAzureAuthenticationPlugin(ICredentialsPlugin):

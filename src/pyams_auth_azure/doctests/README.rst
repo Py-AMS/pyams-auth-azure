@@ -9,7 +9,9 @@ This package is composed of a set of utility functions, usable into any Pyramid 
 
     >>> import pprint
 
-    >>> from pyramid.testing import setUp, tearDown, DummyRequest
+    >>> from pyramid.testing import setUp, tearDown
+    >>> from pyams_utils.testing import DummyRequest
+
     >>> from pyramid.threadlocal import manager
     >>> config = setUp(hook_zca=True)
     >>> config.registry.settings['zodbconn.uri'] = 'memory://'
@@ -95,6 +97,15 @@ You have to set several security manager properties to use JWT:
     >>> credentials.attributes.get('login')
     'admin'
 
+You can also enable a cache to store Azure tokens:
+
+    >>> azure_configuration.selected_cache = 'default'
+    >>> azure_configuration.use_cache = True
+
+    >>> credentials = plugin.extract_credentials(request)
+    >>> credentials
+    <pyams_security.credential.Credentials object at 0x...>
+
 We can try to start a new request to test caching:
 
     >>> request = DummyRequest(headers={'X-Test': 1, 'Authorization': 'Bearer admin'})
@@ -136,10 +147,10 @@ Testing configuration form
 --------------------------
 
     >>> from zope.interface import alsoProvides
-    >>> from pyams_layer.interfaces import IFormLayer
+    >>> from pyams_zmi.interfaces import IAdminLayer
 
     >>> request = DummyRequest(context=sm)
-    >>> alsoProvides(request, IFormLayer)
+    >>> alsoProvides(request, IAdminLayer)
 
     >>> from pyams_auth_azure.zmi.plugin import AzureSecurityConfigurationEditForm
 
