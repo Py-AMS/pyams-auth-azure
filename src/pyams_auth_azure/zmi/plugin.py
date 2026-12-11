@@ -26,14 +26,13 @@ from pyams_layer.interfaces import IPyAMSLayer
 from pyams_security.interfaces import ISecurityManager
 from pyams_security.interfaces.base import MANAGE_SECURITY_PERMISSION
 from pyams_security_views.zmi import ISecurityMenu
-from pyams_skin.interfaces.viewlet import IFormHeaderViewletManager, IHeaderViewletManager
+from pyams_skin.interfaces.viewlet import IFormHeaderViewletManager
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_utils.adapter import adapter_config
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminEditForm, FormGroupChecker
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
-
 
 __docformat__ = 'restructuredtext'
 
@@ -65,11 +64,12 @@ class AzureSecurityConfigurationEditForm(AdminEditForm):
 @adapter_config(required=(ISecurityManager, IAdminLayer, AzureSecurityConfigurationEditForm),
                 provides=IFormContent)
 def azure_security_configuration_edit_form_content(context, request, view):
+    """Azure security configuration edit form content"""
     return IAzureSecurityConfiguration(context)
 
 
 @viewlet_config(name='jwt-configuration.header',
-                context=ISecurityManager, layer=IAdminLayer, view=AzureSecurityConfigurationEditForm,
+                context=IAzureSecurityConfiguration, layer=IAdminLayer, view=AzureSecurityConfigurationEditForm,
                 manager=IFormHeaderViewletManager, weight=1)
 class AzureConfigurationHeader(AlertMessage):
     """Azure configuration header"""
